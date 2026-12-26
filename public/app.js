@@ -242,7 +242,8 @@
   const timerPill = document.getElementById("timerPill");
   const timerDisplay = document.getElementById("timerDisplay");
   const duckCountDisplay = document.getElementById("duckCountDisplay");
-  const minimapDots = document.getElementById("minimapDots");
+  const minimapCanvas = document.getElementById("minimapCanvas");
+  const mctx = minimapCanvas.getContext("2d");
   const leaderBanner = document.getElementById("leaderBanner");
   const leaderName = document.getElementById("leaderName");
   const countdownOverlay = document.getElementById("countdownOverlay");
@@ -417,10 +418,20 @@
 
   // Race Variables
   let ducks = [];
+  const MAX_PLAYERS = 150;
+  const PACK_MODE_THRESHOLD = 30;
+
   let particles = [];
   let confetti = [];
   let sceneries = [];
-  let minimapEls = [];
+  let minimapW = 300;
+  let minimapH = 22;
+  let hoveredDuckId = -1;
+  let topLeaderIds = new Set();
+
+  function isPackMode() {
+    return ducks.length > PACK_MODE_THRESHOLD;
+  }
 
   let phase = "idle"; // idle | countdown | racing | paused | finished
   let elapsed = 0;
@@ -513,7 +524,9 @@
 
   function initDucks() {
     updateTrackMetrics();
-    const list = state.names.length >= 2 ? state.names : [...PRESET_KHMER_NAMES];
+    const rawList = state.names.length >= 2 ? state.names : [...PRESET_KHMER_NAMES];
+    const list = rawList.slice(0, MAX_PLAYERS);
+    const pack = list.length > PACK_MODE_THRESHOLD;
 
     // Pick a truly fair random winner seed and dynamic surge plans
     const order = list.map((_, i) => i);
@@ -521,6 +534,10 @@
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+
+    // In Pack Mode (31-150 ducks), arrange neatly across ~22 staggered rows & grid columns
+    const packCols = pack ? Math.min(8, Math.max(3, Math.ceil(list.length / 20))) : 1;
+    const packRows = pack ? Math.ceil(list.length / packCols) : list.length;
 
     ducks = list.map((name, i) => {
       const isClassic = state.duckStyle === "classic";
@@ -531,6 +548,18 @@
       // Rank target in [0..1] ensures fair exciting photo finishes without deadlocks
       const finishRank = order.indexOf(i);
       const targetBias = 1 - finishRank / Math.max(1, list.length - 1);
+
+      let yNorm;
+      let startOffset = 0;
+      if (pack) {
+        const col = Math.floor(i / packRows);
+        const row = i % packRows;
+        const jitterY = ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.018;
+        yNorm = Math.max(0.03, Math.min(0.97, (row + 0.5) / packRows + jitterY));
+        startOffset = -col * 28 - (row % 2) * 12;
+      } else {
+        yNorm = (i + 0.5) / list.length;
+      }
 
       return {
         id: i,
@@ -546,51 +575,89 @@
         surgeTimer: 0.4 + Math.random() * 1.4,
         surgeBoost: 0,
         bobPhase: Math.random() * Math.PI * 2,
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: pack ? 2.5 + Math.random() * 3.5 : 0,
+        startOffset,
         wobble: 0,
         finished: false,
         finishTime: null,
         finishRank: null,
-        yNorm: (i + 0.5) / list.length,
+        yNorm,
         screenX: 0,
         screenY: 0,
+        textWidth: 0,
       };
     });
 
+    cacheLabelMetrics();
     finishOrder = [];
     elapsed = 0;
     cameraX = 0;
     particles = [];
     currentWinner = null;
     winnerRemoved = false;
+    hoveredDuckId = -1;
+    topLeaderIds = new Set();
     leaderBanner.hidden = true;
-    duckCountDisplay.textContent = `${ducks.length} នាក់`;
+    duckCountDisplay.textContent = pack ? `${ducks.length} នាក់ • ហ្វូងទា` : `${ducks.length} នាក់`;
     buildScenery();
-    buildMinimap();
+    drawMinimap(-1);
     updateTimerUI();
     updateStartBtnUI();
   }
 
-  function buildMinimap() {
-    minimapDots.innerHTML = "";
-    minimapEls = ducks.map((duck) => {
-      const dot = document.createElement("div");
-      dot.className = "minimap-dot";
-      dot.style.background = duck.bodyColor;
-      dot.title = duck.name;
-      dot.style.left = "0%";
-      minimapDots.appendChild(dot);
-      return dot;
+  function cacheLabelMetrics() {
+    const scale = getDuckScale();
+    const fontSize = Math.max(11, Math.min(14, 13.5 * Math.sqrt(scale)));
+    ctx.font = `700 ${fontSize}px 'Kantumruy Pro', 'Khmer OS Battambang', sans-serif`;
+    ducks.forEach((d) => {
+      d.labelFontSize = fontSize;
+      d.textWidth = ctx.measureText(d.name).width;
     });
   }
 
-  function updateMinimap(leaderId) {
-    ducks.forEach((duck, idx) => {
-      const el = minimapEls[idx];
-      if (!el) return;
-      const pct = Math.min(100, Math.max(0, duck.progress * 100));
-      el.style.left = `${pct}%`;
-      el.classList.toggle("leader", duck.id === leaderId);
-    });
+  function drawMinimap(leaderId) {
+    if (!mctx || minimapW <= 0 || minimapH <= 0) return;
+    mctx.clearRect(0, 0, minimapW, minimapH);
+
+    const n = ducks.length;
+    const pack = n > PACK_MODE_THRESHOLD;
+    const baseR = pack ? 3 : 5;
+    let leaderDuck = null;
+
+    for (let i = 0; i < n; i++) {
+      const duck = ducks[i];
+      if (duck.id === leaderId) {
+        leaderDuck = duck;
+        continue;
+      }
+      const pct = Math.min(1, Math.max(0, duck.progress));
+      const x = baseR + pct * (minimapW - baseR * 2);
+      const y = pack ? 4 + duck.yNorm * (minimapH - 8) : minimapH / 2;
+
+      mctx.beginPath();
+      mctx.arc(x, y, baseR, 0, Math.PI * 2);
+      mctx.fillStyle = duck.bodyColor;
+      mctx.fill();
+      if (!pack) {
+        mctx.lineWidth = 1.5;
+        mctx.strokeStyle = "#ffffff";
+        mctx.stroke();
+      }
+    }
+
+    if (leaderDuck) {
+      const pct = Math.min(1, Math.max(0, leaderDuck.progress));
+      const x = 6 + pct * (minimapW - 12);
+      const y = minimapH / 2;
+      mctx.beginPath();
+      mctx.arc(x, y, 6.5, 0, Math.PI * 2);
+      mctx.fillStyle = "#fde047";
+      mctx.fill();
+      mctx.lineWidth = 2;
+      mctx.strokeStyle = "#ffffff";
+      mctx.stroke();
+    }
   }
 
   function updateTimerUI() {
@@ -636,7 +703,19 @@
 
     bankTop = Math.max(44, Math.min(68, height * 0.1));
     bankBottom = Math.max(82, Math.min(108, height * 0.17));
+
+    const mRect = minimapCanvas.getBoundingClientRect();
+    minimapW = Math.max(80, mRect.width || width - 160);
+    minimapH = Math.max(18, mRect.height || 22);
+    minimapCanvas.width = Math.round(minimapW * dpr);
+    minimapCanvas.height = Math.round(minimapH * dpr);
+    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     updateTrackMetrics();
+    if (ducks.length > 0) {
+      cacheLabelMetrics();
+      drawMinimap(-1);
+    }
   }
 
   // Race Controls
@@ -789,14 +868,17 @@
       }
 
       // Dynamic random surges so lead changes frequently
+      const pack = isPackMode();
       d.surgeTimer -= dt;
       if (d.surgeTimer <= 0) {
         d.surgeTimer = 0.55 + Math.random() * 1.15;
         const excitement = Math.random();
         if (excitement > 0.72) {
           d.surgeBoost = 0.35 + Math.random() * 0.45;
-          if (Math.random() > 0.85) sfx.quack(0.9 + Math.random() * 0.35);
-          spawnSplash(worldStartX + d.progress * trackLength, getLaneY(d), d.bodyColor, 5);
+          if (Math.random() > (pack ? 0.96 : 0.85)) sfx.quack(0.9 + Math.random() * 0.35);
+          if (!pack || particles.length < 180) {
+            spawnSplash(worldStartX + d.progress * trackLength, getLaneY(d), d.bodyColor, pack ? 2 : 5);
+          }
         } else if (excitement < 0.2) {
           d.surgeBoost = -0.22;
         } else {
@@ -818,19 +900,22 @@
       d.speed = avgRate * rateFactor;
       d.progress += d.speed * dt;
       d.wobble = Math.sin(d.bobPhase) * (d.surgeBoost > 0.25 ? 0.14 : 0.08);
+      d.swayPhase += dt * 1.9;
 
-      // Wake bubbles
-      if (Math.random() < 0.48) {
+      // Wake bubbles (capped cleanly for 60 FPS even with 150 ducks)
+      const maxParticles = pack ? 180 : 320;
+      const spawnChance = pack ? 0.1 : 0.48;
+      if (particles.length < maxParticles && Math.random() < spawnChance) {
         particles.push({
-          x: worldStartX + d.progress * trackLength - 22,
-          y: getLaneY(d) + 8 + (Math.random() - 0.5) * 8,
+          x: worldStartX + d.progress * trackLength - 18,
+          y: getLaneY(d) + 6 + (Math.random() - 0.5) * 6,
           vx: -30 - Math.random() * 25,
           vy: (Math.random() - 0.5) * 14,
-          r: 2.5 + Math.random() * 3.5,
-          grow: 8,
-          life: 0.45 + Math.random() * 0.3,
-          maxLife: 0.75,
-          color: "rgba(255,255,255,0.68)",
+          r: 2.2 + Math.random() * 3,
+          grow: 7,
+          life: 0.4 + Math.random() * 0.28,
+          maxLife: 0.68,
+          color: "rgba(255,255,255,0.62)",
         });
       }
 
@@ -839,7 +924,7 @@
         d.finishTime = elapsed;
         finishOrder.push(d);
         d.finishRank = finishOrder.length;
-        spawnSplash(worldStartX + trackLength, getLaneY(d), "#fde047", 14);
+        spawnSplash(worldStartX + trackLength, getLaneY(d), "#fde047", pack ? 5 : 14);
         if (finishOrder.length === 1) {
           onRaceWinner(d);
         }
@@ -851,11 +936,22 @@
       }
     });
 
+    // Compute Top 5 leaders for crisp Pack Mode labels
+    const topFive = [...ducks]
+      .sort((a, b) => {
+        if (a.finished && b.finished) return a.finishRank - b.finishRank;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.progress - a.progress;
+      })
+      .slice(0, 5);
+    topLeaderIds = new Set(topFive.map((d) => d.id));
+
     // Update leader UI
     if (finishOrder.length > 0) leader = finishOrder[0];
     if (leader) {
       leaderName.textContent = leader.name;
-      updateMinimap(leader.id);
+      drawMinimap(leader.id);
     }
 
     // Smooth camera follows the leading pack
@@ -1033,6 +1129,9 @@
 
   function getDuckScale() {
     const n = ducks.length;
+    if (n > PACK_MODE_THRESHOLD) {
+      return Math.max(0.42, Math.min(0.62, 0.62 - (n - 30) * 0.0016));
+    }
     const waterHeight = Math.max(120, height - bankTop - bankBottom);
     const perLane = waterHeight / Math.max(1, n);
     return Math.max(0.46, Math.min(1.08, perLane / 44));
@@ -1053,8 +1152,8 @@
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, waterTop, width, waterHeight);
 
-    // 2. Subtle lane bands
-    const laneCount = ducks.length;
+    // 2. Subtle lane bands (cap at 12 visual lanes in Pack Mode for crispness)
+    const laneCount = isPackMode() ? 12 : ducks.length;
     const laneH = waterHeight / Math.max(1, laneCount);
     for (let i = 0; i < laneCount; i++) {
       if (i % 2 === 0) {
@@ -1137,8 +1236,11 @@
     });
     ctx.globalAlpha = 1;
 
-    // 9. Ducks (sorted top-to-bottom for natural overlap)
+    // 9. Ducks (sorted top-to-bottom; leaders & hovered duck drawn cleanly on top)
     const scale = getDuckScale();
+    const pack = isPackMode();
+    const gridFade = phase === "idle" || phase === "countdown" ? 1 : Math.max(0, 1 - (elapsed / Math.max(3, state.duration)) * 8);
+
     let leadId = -1;
     let bestP = -1;
     ducks.forEach((d) => {
@@ -1151,13 +1253,29 @@
       }
     });
 
-    ducks.forEach((d) => {
-      const x = worldStartX + d.progress * trackLength;
-      const y = getLaneY(d) + Math.sin(d.bobPhase) * 3.2;
-      d.screenX = x;
-      d.screenY = y;
-      if (x < cameraX - 180 || x > cameraX + width + 180) return;
-      drawDuck(d, x, y, scale, phase !== "idle" && d.id === leadId);
+    const renderList = ducks
+      .map((d) => {
+        const visualOffset = pack ? d.startOffset * gridFade : 0;
+        const x = worldStartX + d.progress * trackLength + visualOffset;
+        const sway = pack ? Math.sin(d.swayPhase) * d.swayAmp : 0;
+        const y = getLaneY(d) + Math.sin(d.bobPhase) * 3.2 + sway;
+        d.screenX = x;
+        d.screenY = y;
+        return d;
+      })
+      .sort((a, b) => {
+        const aPri = a.id === hoveredDuckId ? 3 : a.id === leadId ? 2 : topLeaderIds.has(a.id) ? 1 : 0;
+        const bPri = b.id === hoveredDuckId ? 3 : b.id === leadId ? 2 : topLeaderIds.has(b.id) ? 1 : 0;
+        if (aPri !== bPri) return aPri - bPri;
+        return a.screenY - b.screenY;
+      });
+
+    renderList.forEach((d) => {
+      if (d.screenX < cameraX - 180 || d.screenX > cameraX + width + 180) return;
+      const isLeader = phase !== "idle" && d.id === leadId;
+      const isHovered = d.id === hoveredDuckId;
+      const showLabel = !pack || isHovered || (phase !== "idle" && topLeaderIds.has(d.id));
+      drawDuck(d, d.screenX, d.screenY, scale, isLeader, showLabel, isHovered);
     });
 
     ctx.restore();
@@ -1313,7 +1431,7 @@
     ctx.fillText("🏁 ទីដៅ", x + 12, top - 28);
   }
 
-  function drawDuck(duck, x, y, scale, isLeader) {
+  function drawDuck(duck, x, y, scale, isLeader, showLabel = true, isHovered = false) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
@@ -1359,18 +1477,19 @@
     ctx.fill();
     ctx.globalAlpha = 1;
 
-    // Number badge on duck side
+    // Number badge on duck side (fits 1-150 cleanly)
     if (state.showNumbers) {
+      const threeDigits = duck.number >= 100;
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#1e293b";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(-6, 5, 8.5, 0, Math.PI * 2);
+      ctx.ellipse(-6, 5, threeDigits ? 11.5 : 8.8, 8.8, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = "#0f172a";
-      ctx.font = "700 9.5px 'Kantumruy Pro', sans-serif";
+      ctx.font = `700 ${threeDigits ? "8px" : "9.5px"} 'Kantumruy Pro', sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(String(duck.number), -6, 5.5);
@@ -1426,19 +1545,25 @@
 
     ctx.restore();
 
-    // Readable Name Tag floating behind/above duck (unscaled for crisp Khmer text)
-    const fontSize = Math.max(11, Math.min(14, 13.5 * Math.sqrt(scale)));
+    if (!showLabel) return;
+
+    // Readable Name Tag floating behind/above duck (pre-cached text width for 60 FPS)
+    const fontSize = duck.labelFontSize || Math.max(11, Math.min(14, 13.5 * Math.sqrt(scale)));
     ctx.font = `700 ${fontSize}px 'Kantumruy Pro', 'Khmer OS Battambang', sans-serif`;
-    const textW = ctx.measureText(duck.name).width;
+    const textW = duck.textWidth || ctx.measureText(duck.name).width;
     const tagW = textW + 14;
     const tagH = fontSize + 8;
-    const rawTagX = x - 28 * scale - tagW - 4;
-    const tagX = Math.max(cameraX + 8, rawTagX);
-    const tagY = y - tagH / 2 - 2 * scale;
+    const rawTagX = isHovered ? x - tagW / 2 : x - 28 * scale - tagW - 4;
+    const tagX = Math.max(cameraX + 8, Math.min(cameraX + width - tagW - 8, rawTagX));
+    const tagY = isHovered ? y - 28 * scale - tagH : y - tagH / 2 - 2 * scale;
 
-    ctx.fillStyle = isLeader ? "rgba(254, 240, 138, 0.96)" : "rgba(255, 255, 255, 0.92)";
-    ctx.strokeStyle = isLeader ? "#ca8a04" : "rgba(14, 116, 144, 0.55)";
-    ctx.lineWidth = isLeader ? 2 : 1.4;
+    ctx.fillStyle = isLeader
+      ? "rgba(254, 240, 138, 0.96)"
+      : isHovered
+        ? "rgba(224, 242, 254, 0.98)"
+        : "rgba(255, 255, 255, 0.92)";
+    ctx.strokeStyle = isLeader ? "#ca8a04" : isHovered ? "#0284c7" : "rgba(14, 116, 144, 0.55)";
+    ctx.lineWidth = isLeader || isHovered ? 2 : 1.4;
     roundRect(ctx, tagX, tagY, tagW, tagH, 9);
     ctx.fill();
     ctx.stroke();
@@ -1524,13 +1649,26 @@
 
   function updateNamesHint() {
     const count = parseLines(namesInput.value).length;
-    namesCountHint.textContent = `ចំនួនសិស្សបច្ចុប្បន្ន៖ ${count} នាក់`;
+    if (count > MAX_PLAYERS) {
+      namesCountHint.style.color = "#dc2626";
+      namesCountHint.textContent = `ចំនួនសិស្ស៖ ${count} / ${MAX_PLAYERS} នាក់ (លើសកំណត់ ${count - MAX_PLAYERS} នាក់!)`;
+    } else if (count > PACK_MODE_THRESHOLD) {
+      namesCountHint.style.color = "#0369a1";
+      namesCountHint.textContent = `ចំនួនសិស្ស៖ ${count} / ${MAX_PLAYERS} នាក់ • ទម្រង់ហ្វូងទា 60FPS (ចង្អុលម៉ៅលើទាដើម្បីមើលឈ្មោះ)`;
+    } else {
+      namesCountHint.style.color = "";
+      namesCountHint.textContent = `ចំនួនសិស្សបច្ចុប្បន្ន៖ ${count} / ${MAX_PLAYERS} នាក់`;
+    }
   }
 
   function applySettings() {
     const parsedNames = parseLines(namesInput.value);
     if (parsedNames.length < 2) {
       showToast("សូមបញ្ចូលឈ្មោះសិស្សយ៉ាងតិច 2 នាក់!");
+      return;
+    }
+    if (parsedNames.length > MAX_PLAYERS) {
+      showToast(`គាំទ្រអតិបរមា ${MAX_PLAYERS} នាក់! សូមកាត់បន្ថយឈ្មោះ។`);
       return;
     }
     const dur = Math.max(3, Math.min(180, Number(durationInput.value) || 15));
@@ -1676,8 +1814,16 @@
     namesInput.value = Array.from({ length: 20 }, (_, i) => `សិស្សលេខ ${i + 1}`).join("\n");
     updateNamesHint();
   });
-  document.getElementById("presetNum30").addEventListener("click", () => {
-    namesInput.value = Array.from({ length: 30 }, (_, i) => `លេខ ${i + 1}`).join("\n");
+  document.getElementById("presetNum50").addEventListener("click", () => {
+    namesInput.value = Array.from({ length: 50 }, (_, i) => `លេខ ${i + 1}`).join("\n");
+    updateNamesHint();
+  });
+  document.getElementById("presetNum100").addEventListener("click", () => {
+    namesInput.value = Array.from({ length: 100 }, (_, i) => `លេខ ${i + 1}`).join("\n");
+    updateNamesHint();
+  });
+  document.getElementById("presetNum150").addEventListener("click", () => {
+    namesInput.value = Array.from({ length: 150 }, (_, i) => `លេខ ${i + 1}`).join("\n");
     updateNamesHint();
   });
   document.getElementById("clearNamesBtn").addEventListener("click", () => {
@@ -1783,6 +1929,46 @@
       winnerModal.hidden = true;
     }
   });
+
+  // Hover / tap hit-testing to inspect any duck name in 150-duck Pack Mode
+  function findDuckAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = clientX - rect.left + cameraX;
+    const my = clientY - rect.top;
+    const hitR = Math.max(18, 28 * getDuckScale());
+    let closest = -1;
+    let minD = hitR * hitR;
+    for (let i = 0; i < ducks.length; i++) {
+      const d = ducks[i];
+      const dx = mx - d.screenX;
+      const dy = my - d.screenY;
+      const dist2 = dx * dx + dy * dy;
+      if (dist2 < minD) {
+        minD = dist2;
+        closest = d.id;
+      }
+    }
+    return closest;
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    hoveredDuckId = findDuckAt(e.clientX, e.clientY);
+    canvas.style.cursor = hoveredDuckId !== -1 ? "pointer" : "default";
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    hoveredDuckId = -1;
+  });
+
+  canvas.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches && e.touches[0]) {
+        hoveredDuckId = findDuckAt(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    },
+    { passive: true }
+  );
 
   window.addEventListener("resize", resize);
 

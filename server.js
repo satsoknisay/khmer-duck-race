@@ -234,6 +234,9 @@ async function handleApi(req, res, pathname) {
       if (names.length < 2) {
         return sendJson(res, 400, { error: "ត្រូវការឈ្មោះសិស្សយ៉ាងតិច 2 នាក់" });
       }
+      if (names.length > 150) {
+        return sendJson(res, 400, { error: "គាំទ្រអតិបរមា 150 នាក់" });
+      }
       writeJson(FILES.players, { names });
       return sendJson(res, 200, { ok: true, names });
     }

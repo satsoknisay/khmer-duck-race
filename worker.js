@@ -171,6 +171,9 @@ async function handleApi(request, env, pathname) {
       if (names.length < 2) {
         return jsonResponse({ error: "ត្រូវការឈ្មោះសិស្សយ៉ាងតិច 2 នាក់" }, 400);
       }
+      if (names.length > 150) {
+        return jsonResponse({ error: "គាំទ្រអតិបរមា 150 នាក់" }, 400);
+      }
       await writeKv(kv, KV_KEYS.players, { names });
       return jsonResponse({ ok: true, names });
     }

@@ -57,7 +57,7 @@
     <div class="minimap-wrap" id="minimapWrap" aria-label="ផែនទីវឌ្ឍនភាពប្រណាំង">
       <div class="minimap-track">
         <span class="minimap-flag start">ចាប់ផ្តើម</span>
-        <div class="minimap-dots" id="minimapDots"></div>
+        <canvas class="minimap-canvas" id="minimapCanvas"></canvas>
         <span class="minimap-flag finish">🏁 ទីដៅ</span>
       </div>
     </div>
@@ -134,10 +134,12 @@
             <button class="chip-btn" id="presetKhmerNames" type="button">ឈ្មោះគំរូ (10)</button>
             <button class="chip-btn" id="presetNum10" type="button">លេខ 1-10</button>
             <button class="chip-btn" id="presetNum20" type="button">លេខ 1-20</button>
-            <button class="chip-btn" id="presetNum30" type="button">លេខ 1-30</button>
+            <button class="chip-btn" id="presetNum50" type="button">លេខ 1-50</button>
+            <button class="chip-btn" id="presetNum100" type="button">លេខ 1-100</button>
+            <button class="chip-btn accent-soft" id="presetNum150" type="button">លេខ 1-150</button>
             <button class="chip-btn danger-soft" id="clearNamesBtn" type="button">សម្អាត</button>
           </div>
-          <p class="helper-text" id="namesCountHint">ចំនួនសិស្សបច្ចុប្បន្ន៖ 10 នាក់</p>
+          <p class="helper-text" id="namesCountHint">ចំនួនសិស្សបច្ចុប្បន្ន៖ 10 / 150 នាក់</p>
         </section>
 
         <!-- Tab 2: Race Options -->

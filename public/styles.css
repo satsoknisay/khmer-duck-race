@@ -190,28 +190,15 @@ body {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-.minimap-dots {
+.minimap-canvas {
   position: absolute;
-  inset: 0 60px 0 72px;
-}
-
-.minimap-dot {
-  position: absolute;
-  top: 50%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  transition: left 0.08s linear;
-}
-
-.minimap-dot.leader {
-  width: 14px;
-  height: 14px;
-  border-color: #fde047;
-  z-index: 3;
+  left: 68px;
+  right: 58px;
+  top: 0;
+  bottom: 0;
+  width: calc(100% - 126px);
+  height: 100%;
+  display: block;
 }
 
 /* Main Race Stage */
@@ -621,6 +608,17 @@ textarea {
 .chip-btn:hover {
   background: #e2e8f0;
   transform: translateY(-1px);
+}
+
+.chip-btn.accent-soft {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+  font-weight: 700;
+}
+
+.chip-btn.accent-soft:hover {
+  background: #bae6fd;
 }
 
 .chip-btn.danger-soft {
