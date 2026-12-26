@@ -3,62 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ប្រណាំងទា - ល្បែងសិក្សាក្នុងថ្នាក់រៀន</title>
+  <title>ប្រណាំងទា</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top HUD -->
+    <!-- Header -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🦆</span>
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 32" width="26" height="24" fill="none">
+            <ellipse cx="15" cy="21" rx="11" ry="8" fill="#facc15" stroke="#854d0e" stroke-width="2" />
+            <circle cx="24" cy="11" r="7" fill="#facc15" stroke="#854d0e" stroke-width="2" />
+            <path d="M29.5 11.5Q35 10.5 34.5 13Q34 15.2 29 14Z" fill="#f97316" stroke="#854d0e" stroke-width="1.5" />
+            <circle cx="26" cy="9.5" r="1.4" fill="#0f172a" />
+          </svg>
+        </div>
         <div class="brand-text">
           <h1>ប្រណាំងទា</h1>
-          <span class="brand-sub">ល្បែងសិក្សាក្នុងថ្នាក់រៀន</span>
         </div>
       </div>
 
       <div class="hud-center">
-        <div class="timer-pill" id="timerPill" title="រយៈពេលប្រណាំង">
-          <span class="timer-icon" aria-hidden="true">⏱️</span>
+        <div class="stat-pill timer-pill" id="timerPill" title="រយៈពេល">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
           <span id="timerDisplay">00:15.0</span>
         </div>
-        <div class="duck-count-pill" id="duckCountPill" title="ចំនួនទាកំពុងប្រណាំង">
-          <span aria-hidden="true">🐥</span>
+        <div class="stat-pill duck-count-pill" id="duckCountPill" title="ចំនួនអ្នកចូលរួម">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
           <span id="duckCountDisplay">10 នាក់</span>
         </div>
       </div>
 
       <div class="hud-actions">
-        <button class="icon-btn" id="soundToggleBtn" type="button" title="បើក/បិទសំឡេង" aria-label="បើក/បិទសំឡេង">
-          <span id="soundIcon">🔊</span>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="សំឡេង" aria-label="បើក ឬបិទសំឡេង">
+          <span id="soundIcon" class="icon-slot">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </span>
         </button>
-        <button class="icon-btn" id="leaderboardBtn" type="button" title="ប្រវត្តិ និងពិន្ទុ">
-          <span>🏆</span>
+        <button class="icon-btn" id="leaderboardBtn" type="button" title="ពិន្ទុ និងប្រវត្តិ">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
           <span class="btn-label-desktop">ពិន្ទុ</span>
         </button>
-        <button class="icon-btn" id="settingsBtn" type="button" title="កំណត់បញ្ជីឈ្មោះ និងសំណួរ">
-          <span>⚙️</span>
+        <button class="icon-btn" id="settingsBtn" type="button" title="ការកំណត់">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
           <span class="btn-label-desktop">កំណត់</span>
         </button>
         <button class="icon-btn" id="fullscreenBtn" type="button" title="ពេញអេក្រង់ (F)" aria-label="ពេញអេក្រង់">
-          <span id="fullscreenIcon">⛶</span>
+          <span id="fullscreenIcon" class="icon-slot">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </span>
         </button>
       </div>
     </header>
 
-    <!-- Mini-map Progress Bar -->
-    <div class="minimap-wrap" id="minimapWrap" aria-label="ផែនទីវឌ្ឍនភាពប្រណាំង">
+    <!-- Progress bar -->
+    <div class="minimap-wrap" id="minimapWrap" aria-label="វឌ្ឍនភាពប្រណាំង">
       <div class="minimap-track">
         <span class="minimap-flag start">ចាប់ផ្តើម</span>
         <canvas class="minimap-canvas" id="minimapCanvas"></canvas>
-        <span class="minimap-flag finish">🏁 ទីដៅ</span>
+        <span class="minimap-flag finish">ទីដៅ</span>
       </div>
     </div>
 
@@ -66,10 +104,10 @@
     <main class="stage-wrap">
       <canvas id="raceCanvas" aria-label="ទីលានប្រណាំងទា"></canvas>
 
-      <!-- Leader floating badge -->
+      <!-- Leader badge -->
       <div class="leader-banner" id="leaderBanner" hidden>
-        <span class="crown">👑</span>
-        <span>កំពុងនាំមុខ៖</span>
+        <span class="leader-dot" aria-hidden="true"></span>
+        <span>នាំមុខ៖</span>
         <strong id="leaderName">-</strong>
       </div>
 
@@ -78,24 +116,37 @@
         <div class="countdown-bubble" id="countdownText">3</div>
       </div>
 
-      <!-- Race Status Toast -->
+      <!-- Status Toast -->
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-      <!-- Quick Bottom Controls -->
+      <!-- Bottom Controls -->
       <div class="controls-bar">
         <button class="ctrl-btn primary" id="startBtn" type="button">
-          <span id="startBtnIcon">▶️</span>
-          <span id="startBtnLabel">ចាប់ផ្តើមប្រណាំង</span>
+          <span id="startBtnIcon" class="icon-slot">
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"></polygon>
+            </svg>
+          </span>
+          <span id="startBtnLabel">ចាប់ផ្តើម</span>
         </button>
         <button class="ctrl-btn secondary" id="resetBtn" type="button">
-          <span>🔄</span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
           <span>កំណត់ឡើងវិញ</span>
         </button>
-        <button class="ctrl-btn ghost" id="shuffleBtn" type="button" title="ប្តូរទីតាំងទាដោយចៃដន្យ">
-          <span>🎲</span>
-          <span>ច្របល់ទីតាំង</span>
+        <button class="ctrl-btn ghost" id="shuffleBtn" type="button" title="ច្របល់លំដាប់ទា">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span>ច្របល់</span>
         </button>
-        <div class="duration-quick" aria-label="ជ្រើសរើសរយៈពេលលឿន">
+        <div class="duration-quick" aria-label="រយៈពេលរហ័ស">
           <button class="dur-chip" data-duration="5" type="button">5វិ</button>
           <button class="dur-chip" data-duration="10" type="button">10វិ</button>
           <button class="dur-chip active" data-duration="15" type="button">15វិ</button>
@@ -105,67 +156,72 @@
     </main>
   </div>
 
-  <!-- Settings Drawer / Modal -->
+  <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal-panel drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-header">
-        <h2 id="settingsTitle">⚙️ កំណត់ល្បែងប្រណាំងទា</h2>
-        <button class="close-btn" data-close="settingsModal" type="button" aria-label="បិទ">✕</button>
+        <h2 id="settingsTitle">ការកំណត់</h2>
+        <button class="close-btn" data-close="settingsModal" type="button" aria-label="បិទ">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="tabPlayers" type="button" role="tab">🐥 ឈ្មោះសិស្ស</button>
-        <button class="tab-btn" data-tab="tabRace" type="button" role="tab">🏁 ការប្រណាំង</button>
-        <button class="tab-btn" data-tab="tabQuiz" type="button" role="tab">❓ សំណួរសិក្សា</button>
+        <button class="tab-btn active" data-tab="tabPlayers" type="button" role="tab">ឈ្មោះ</button>
+        <button class="tab-btn" data-tab="tabRace" type="button" role="tab">ការប្រណាំង</button>
+        <button class="tab-btn" data-tab="tabQuiz" type="button" role="tab">សំណួរ</button>
       </div>
 
       <div class="modal-body">
         <!-- Tab 1: Players -->
         <section class="tab-panel active" id="tabPlayers">
           <label class="field-label" for="namesInput">
-            បញ្ចូលឈ្មោះសិស្ស (មួយឈ្មោះក្នុងមួយជួរ)៖
+            បញ្ជីឈ្មោះ (មួយឈ្មោះក្នុងមួយជួរ)
           </label>
           <textarea
             id="namesInput"
             rows="9"
-            placeholder="ឧទាហរណ៍៖&#10;សុខា&#10;ដារ៉ា&#10;ស្រីនាថ&#10;វិចិត្រ"
+            placeholder="សុខា&#10;ដារ៉ា&#10;ស្រីនាថ&#10;វិចិត្រ"
           ></textarea>
           <div class="preset-row">
-            <button class="chip-btn" id="presetKhmerNames" type="button">ឈ្មោះគំរូ (10)</button>
-            <button class="chip-btn" id="presetNum10" type="button">លេខ 1-10</button>
-            <button class="chip-btn" id="presetNum20" type="button">លេខ 1-20</button>
-            <button class="chip-btn" id="presetNum50" type="button">លេខ 1-50</button>
-            <button class="chip-btn" id="presetNum100" type="button">លេខ 1-100</button>
-            <button class="chip-btn accent-soft" id="presetNum150" type="button">លេខ 1-150</button>
+            <button class="chip-btn" id="presetKhmerNames" type="button">ឈ្មោះគំរូ</button>
+            <button class="chip-btn" id="presetNum10" type="button">1-10</button>
+            <button class="chip-btn" id="presetNum20" type="button">1-20</button>
+            <button class="chip-btn" id="presetNum50" type="button">1-50</button>
+            <button class="chip-btn" id="presetNum100" type="button">1-100</button>
+            <button class="chip-btn" id="presetNum150" type="button">1-150</button>
             <button class="chip-btn danger-soft" id="clearNamesBtn" type="button">សម្អាត</button>
           </div>
-          <p class="helper-text" id="namesCountHint">ចំនួនសិស្សបច្ចុប្បន្ន៖ 10 / 150 នាក់</p>
+          <p class="helper-text" id="namesCountHint">10 / 150 នាក់</p>
         </section>
 
         <!-- Tab 2: Race Options -->
         <section class="tab-panel" id="tabRace">
           <div class="field-group">
-            <label class="field-label" for="durationInput">រយៈពេលប្រណាំង (វិនាទី)៖</label>
+            <label class="field-label" for="durationInput">រយៈពេលប្រណាំង (វិនាទី)</label>
             <div class="inline-control">
               <input id="durationInput" type="number" min="3" max="180" step="1" value="15" />
-              <span class="unit-label">វិនាទី (3 - 180)</span>
+              <span class="unit-label">ពី 3 ដល់ 180 វិនាទី</span>
             </div>
           </div>
 
           <div class="field-group">
-            <span class="field-label">រចនាបថទា៖</span>
+            <span class="field-label">ម៉ូដទា</span>
             <div class="radio-cards">
               <label class="radio-card">
                 <input type="radio" name="duckStyle" value="classic" checked />
-                <span>🟡 ទាលឿងប្រពៃណី</span>
+                <span>លឿងសាមញ្ញ</span>
               </label>
               <label class="radio-card">
                 <input type="radio" name="duckStyle" value="colorful" />
-                <span>🌈 ទាចម្រុះពណ៌</span>
+                <span>ចម្រុះពណ៌</span>
               </label>
               <label class="radio-card">
                 <input type="radio" name="duckStyle" value="hats" />
-                <span>🎩 ទាពាក់មួក/វ៉ែនតា</span>
+                <span>ពាក់មួក / វ៉ែនតា</span>
               </label>
             </div>
           </div>
@@ -177,25 +233,24 @@
             </label>
             <label class="toggle-row">
               <input id="autoRemoveToggle" type="checkbox" />
-              <span>ដកឈ្មោះអ្នកឈ្នះចេញដោយស្វ័យប្រវត្តិ (កុំឱ្យចេញស្ទួន)</span>
+              <span>ដកឈ្មោះអ្នកឈ្នះចេញដោយស្វ័យប្រវត្តិ</span>
             </label>
             <label class="toggle-row">
               <input id="showNumbersToggle" type="checkbox" checked />
-              <span>បង្ហាញលេខសម្គាល់លើខ្លួនទា</span>
+              <span>បង្ហាញលេខលើខ្លួនទា</span>
             </label>
           </div>
         </section>
 
-        <!-- Tab 3: Quiz / Educational Prompts -->
+        <!-- Tab 3: Quiz -->
         <section class="tab-panel" id="tabQuiz">
-          <label class="toggle-row highlight-toggle">
+          <label class="toggle-row">
             <input id="quizModeToggle" type="checkbox" />
-            <span><strong>បើកមុខងារសំណួរសម្រាប់អ្នកឈ្នះ</strong> (ល្អសម្រាប់ហៅសិស្សឆ្លើយ)</span>
+            <span>បង្ហាញសំណួរពេលរកឃើញអ្នកឈ្នះ</span>
           </label>
 
           <p class="helper-text">
-            សរសេរមួយសំណួរក្នុងមួយជួរ។ ប្រើសញ្ញា <code>|</code> ដើម្បីបំបែកចម្លើយ។<br />
-            ឧទាហរណ៍៖ <code>7 × 8 = ? | 56</code>
+            មួយសំណួរក្នុងមួយជួរ ប្រើសញ្ញា <code>|</code> បំបែកចម្លើយ។ ឧទាហរណ៍៖ <code>7 × 8 = ? | 56</code>
           </p>
 
           <textarea
@@ -207,7 +262,7 @@
           <div class="preset-row">
             <button class="chip-btn" id="presetMathQuiz" type="button">គណិតវិទ្យា</button>
             <button class="chip-btn" id="presetGeneralQuiz" type="button">ចំណេះដឹងទូទៅ</button>
-            <button class="chip-btn" id="presetEnglishQuiz" type="button">វាក្យសព្ទអង់គ្លេស</button>
+            <button class="chip-btn" id="presetEnglishQuiz" type="button">អង់គ្លេស</button>
             <button class="chip-btn danger-soft" id="clearQuizBtn" type="button">សម្អាត</button>
           </div>
         </section>
@@ -215,45 +270,37 @@
 
       <div class="modal-footer">
         <button class="ctrl-btn ghost" data-close="settingsModal" type="button">បោះបង់</button>
-        <button class="ctrl-btn primary" id="saveSettingsBtn" type="button">💾 រក្សាទុក និងអនុវត្ត</button>
+        <button class="ctrl-btn primary" id="saveSettingsBtn" type="button">រក្សាទុក</button>
       </div>
     </div>
   </div>
 
-  <!-- Winner Celebration Modal -->
+  <!-- Winner Modal -->
   <div class="modal-backdrop winner-backdrop" id="winnerModal" hidden>
     <div class="modal-panel winner-card" role="dialog" aria-modal="true" aria-labelledby="winnerTitle">
-      <div class="winner-confetti-badge">🏆 អ្នកឈ្នះ! 🏆</div>
+      <div class="winner-badge">អ្នកឈ្នះ</div>
       <div class="winner-duck-preview" id="winnerDuckPreview"></div>
       <h2 id="winnerTitle" class="winner-name">-</h2>
       <p class="winner-subtitle" id="winnerMeta">លំដាប់ទី 1</p>
 
-      <!-- Podium top 3 -->
       <div class="podium-strip" id="podiumStrip"></div>
 
-      <!-- Optional Educational Question Card -->
       <div class="quiz-card" id="winnerQuizCard" hidden>
-        <div class="quiz-card-label">❓ សំណួរសម្រាប់អ្នកឈ្នះ</div>
+        <div class="quiz-card-label">សំណួរ</div>
         <div class="quiz-question-text" id="quizQuestionText">-</div>
         <div class="quiz-answer-box" id="quizAnswerBox" hidden>
           <span>ចម្លើយ៖</span> <strong id="quizAnswerText">-</strong>
         </div>
         <div class="quiz-actions">
-          <button class="chip-btn" id="revealAnswerBtn" type="button">👁️ បង្ហាញចម្លើយ</button>
-          <button class="chip-btn success-btn" id="markCorrectBtn" type="button">✅ ឆ្លើយត្រូវ (+1 ពិន្ទុ)</button>
-          <button class="chip-btn danger-soft" id="markWrongBtn" type="button">❌ មិនទាន់ត្រូវ</button>
+          <button class="chip-btn" id="revealAnswerBtn" type="button">បង្ហាញចម្លើយ</button>
+          <button class="chip-btn success-btn" id="markCorrectBtn" type="button">ត្រូវ (+1)</button>
+          <button class="chip-btn danger-soft" id="markWrongBtn" type="button">ខុស</button>
         </div>
       </div>
 
       <div class="winner-actions">
-        <button class="ctrl-btn secondary" id="removeWinnerBtn" type="button">
-          <span>✖</span>
-          <span>ដកអ្នកឈ្នះចេញ</span>
-        </button>
-        <button class="ctrl-btn primary" id="raceAgainBtn" type="button">
-          <span>🏁</span>
-          <span>ប្រណាំងម្តងទៀត</span>
-        </button>
+        <button class="ctrl-btn secondary" id="removeWinnerBtn" type="button">ដកឈ្មោះចេញ</button>
+        <button class="ctrl-btn primary" id="raceAgainBtn" type="button">ប្រណាំងទៀត</button>
       </div>
       <button class="text-close-btn" data-close="winnerModal" type="button">បិទ</button>
     </div>
@@ -263,27 +310,31 @@
   <div class="modal-backdrop" id="leaderboardModal" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
       <div class="modal-header">
-        <h2 id="leaderboardTitle">🏆 ប្រវត្តិអ្នកឈ្នះ និងពិន្ទុ</h2>
-        <button class="close-btn" data-close="leaderboardModal" type="button" aria-label="បិទ">✕</button>
+        <h2 id="leaderboardTitle">ពិន្ទុ និងប្រវត្តិ</h2>
+        <button class="close-btn" data-close="leaderboardModal" type="button" aria-label="បិទ">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="board-section">
-          <h3>📊 តារាងពិន្ទុ</h3>
+          <h3>តារាងពិន្ទុ</h3>
           <div id="scoresList" class="list-box"></div>
         </div>
         <div class="board-section">
-          <h3>🕒 ប្រវត្តិការប្រណាំងថ្មីៗ</h3>
+          <h3>ប្រវត្តិការប្រណាំង</h3>
           <div id="historyList" class="list-box"></div>
         </div>
       </div>
       <div class="modal-footer">
-        <button class="ctrl-btn ghost" id="clearHistoryBtn" type="button">🗑️ សម្អាតប្រវត្តិ និងពិន្ទុ</button>
-        <button class="ctrl-btn primary" data-close="leaderboardModal" type="button">យល់ព្រម</button>
+        <button class="ctrl-btn ghost" id="clearHistoryBtn" type="button">សម្អាតទាំងអស់</button>
+        <button class="ctrl-btn primary" data-close="leaderboardModal" type="button">រួចរាល់</button>
       </div>
     </div>
   </div>
 
-  <!-- Confetti Canvas Overlay -->
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
   <script src="app.js"></script>

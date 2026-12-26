@@ -62,6 +62,20 @@
 
   const HAT_TYPES = ["none", "cap", "bow", "sunglasses", "party", "crown"];
 
+  const ICONS = {
+    play: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"></polygon></svg>`,
+    pause: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" fill="currentColor" stroke="none"></rect><rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"></rect></svg>`,
+    clock: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>`,
+    soundOn: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`,
+    soundOff: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`,
+    expand: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>`,
+    compress: `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path></svg>`,
+  };
+
+  function setSoundIcon(enabled) {
+    soundIcon.innerHTML = enabled ? ICONS.soundOn : ICONS.soundOff;
+  }
+
   // State
   const defaultState = {
     names: [...PRESET_KHMER_NAMES],
@@ -141,7 +155,7 @@
       state.history = data.history;
     }
     saveState();
-    soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+    setSoundIcon(state.soundEnabled);
     initDucks();
   }
 
@@ -599,7 +613,7 @@
     hoveredDuckId = -1;
     topLeaderIds = new Set();
     leaderBanner.hidden = true;
-    duckCountDisplay.textContent = pack ? `${ducks.length} នាក់ • ហ្វូងទា` : `${ducks.length} នាក់`;
+    duckCountDisplay.textContent = `${ducks.length} នាក់`;
     buildScenery();
     drawMinimap(-1);
     updateTimerUI();
@@ -673,17 +687,17 @@
   function updateStartBtnUI() {
     startBtn.classList.toggle("running", phase === "racing");
     if (phase === "racing") {
-      startBtnIcon.textContent = "⏸️";
+      startBtnIcon.innerHTML = ICONS.pause;
       startBtnLabel.textContent = "ផ្អាក";
     } else if (phase === "paused") {
-      startBtnIcon.textContent = "▶️";
-      startBtnLabel.textContent = "បន្តប្រណាំង";
+      startBtnIcon.innerHTML = ICONS.play;
+      startBtnLabel.textContent = "បន្ត";
     } else if (phase === "countdown") {
-      startBtnIcon.textContent = "⏳";
+      startBtnIcon.innerHTML = ICONS.clock;
       startBtnLabel.textContent = "កំពុងរាប់...";
     } else {
-      startBtnIcon.textContent = "▶️";
-      startBtnLabel.textContent = "ចាប់ផ្តើមប្រណាំង";
+      startBtnIcon.innerHTML = ICONS.play;
+      startBtnLabel.textContent = "ចាប់ផ្តើម";
     }
   }
 
@@ -799,7 +813,7 @@
 
   function shuffleDucks() {
     if (phase === "racing" || phase === "countdown") {
-      showToast("សូមផ្អាក ឬកំណត់ឡើងវិញសិន!");
+      showToast("សូមផ្អាក ឬកំណត់ឡើងវិញសិន");
       return;
     }
     const copy = [...state.names];
@@ -812,7 +826,7 @@
     syncPlayersToServer();
     resetRace();
     sfx.quack(1.05);
-    showToast("បានច្របល់ទីតាំងទារួចរាល់!");
+    showToast("បានច្របល់ទីតាំង");
   }
 
   // Simulation step
@@ -1061,13 +1075,17 @@
     winnerDuckPreview.innerHTML = createDuckSVG(winner);
 
     // Podium top 3
-    const medals = ["🥇", "🥈", "🥉"];
     const classes = ["gold", "silver", "bronze"];
     podiumStrip.innerHTML = "";
     sorted.slice(0, 3).forEach((d, idx) => {
       const pill = document.createElement("div");
       pill.className = `podium-pill ${classes[idx]}`;
-      pill.textContent = `${medals[idx]} ${d.name}`;
+      const num = document.createElement("span");
+      num.className = "rank-num";
+      num.textContent = String(idx + 1);
+      const label = document.createElement("span");
+      label.textContent = d.name;
+      pill.append(num, label);
       podiumStrip.appendChild(pill);
     });
 
@@ -1419,16 +1437,13 @@
 
     // Top Finish banner
     ctx.fillStyle = "#dc2626";
-    roundRect(ctx, x - 30, top - 40, 84, 24, 9);
+    roundRect(ctx, x - 24, top - 40, 72, 24, 6);
     ctx.fill();
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 2;
-    ctx.stroke();
     ctx.fillStyle = "#fff";
     ctx.font = "700 12px 'Kantumruy Pro', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("🏁 ទីដៅ", x + 12, top - 28);
+    ctx.fillText("ទីដៅ", x + 12, top - 28);
   }
 
   function drawDuck(duck, x, y, scale, isLeader, showLabel = true, isHovered = false) {
@@ -1651,24 +1666,24 @@
     const count = parseLines(namesInput.value).length;
     if (count > MAX_PLAYERS) {
       namesCountHint.style.color = "#dc2626";
-      namesCountHint.textContent = `ចំនួនសិស្ស៖ ${count} / ${MAX_PLAYERS} នាក់ (លើសកំណត់ ${count - MAX_PLAYERS} នាក់!)`;
+      namesCountHint.textContent = `${count} / ${MAX_PLAYERS} នាក់ (លើស ${count - MAX_PLAYERS} នាក់)`;
     } else if (count > PACK_MODE_THRESHOLD) {
       namesCountHint.style.color = "#0369a1";
-      namesCountHint.textContent = `ចំនួនសិស្ស៖ ${count} / ${MAX_PLAYERS} នាក់ • ទម្រង់ហ្វូងទា 60FPS (ចង្អុលម៉ៅលើទាដើម្បីមើលឈ្មោះ)`;
+      namesCountHint.textContent = `${count} / ${MAX_PLAYERS} នាក់ (ចង្អុលម៉ៅលើទាដើម្បីមើលឈ្មោះ)`;
     } else {
       namesCountHint.style.color = "";
-      namesCountHint.textContent = `ចំនួនសិស្សបច្ចុប្បន្ន៖ ${count} / ${MAX_PLAYERS} នាក់`;
+      namesCountHint.textContent = `${count} / ${MAX_PLAYERS} នាក់`;
     }
   }
 
   function applySettings() {
     const parsedNames = parseLines(namesInput.value);
     if (parsedNames.length < 2) {
-      showToast("សូមបញ្ចូលឈ្មោះសិស្សយ៉ាងតិច 2 នាក់!");
+      showToast("សូមបញ្ចូលឈ្មោះយ៉ាងតិច 2 នាក់");
       return;
     }
     if (parsedNames.length > MAX_PLAYERS) {
-      showToast(`គាំទ្រអតិបរមា ${MAX_PLAYERS} នាក់! សូមកាត់បន្ថយឈ្មោះ។`);
+      showToast(`អាចបញ្ចូលបានអតិបរមា ${MAX_PLAYERS} នាក់`);
       return;
     }
     const dur = Math.max(3, Math.min(180, Number(durationInput.value) || 15));
@@ -1689,20 +1704,20 @@
 
     settingsModal.hidden = true;
     resetRace();
-    showToast("បានរក្សាទុកការកំណត់!");
+    showToast("បានរក្សាទុក");
   }
 
   // Leaderboard Modal Wiring
   function openLeaderboard() {
     const scoreEntries = Object.entries(state.scores).sort((a, b) => b[1] - a[1]);
     if (scoreEntries.length === 0) {
-      scoresList.innerHTML = `<div class="empty-state">មិនទាន់មានពិន្ទុនៅឡើយទេ</div>`;
+      scoresList.innerHTML = `<div class="empty-state">មិនទាន់មានពិន្ទុ</div>`;
     } else {
       scoresList.innerHTML = scoreEntries
         .map(
           ([name, pts], idx) => `
           <div class="list-row">
-            <span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`} <strong>${escapeHtml(name)}</strong></span>
+            <span class="list-left"><span class="rank-num">${idx + 1}</span> <strong>${escapeHtml(name)}</strong></span>
             <span class="list-badge">${pts} ពិន្ទុ</span>
           </div>`
         )
@@ -1710,13 +1725,13 @@
     }
 
     if (state.history.length === 0) {
-      historyList.innerHTML = `<div class="empty-state">មិនទាន់មានប្រវត្តិការប្រណាំងនៅឡើយទេ</div>`;
+      historyList.innerHTML = `<div class="empty-state">មិនទាន់មានប្រវត្តិ</div>`;
     } else {
       historyList.innerHTML = state.history
         .map(
           (item) => `
           <div class="list-row">
-            <span>🏆 <strong>${escapeHtml(item.name)}</strong> <small style="color:#64748b">(${item.total} នាក់ • ${item.duration}វិ)</small></span>
+            <span><strong>${escapeHtml(item.name)}</strong> <small style="color:#64748b">(${item.total} នាក់ • ${item.duration}វិ)</small></span>
             <span style="color:#64748b;font-size:0.82rem">${escapeHtml(item.time)}</span>
           </div>`
         )
@@ -1752,10 +1767,10 @@
 
   soundToggleBtn.addEventListener("click", () => {
     state.soundEnabled = !state.soundEnabled;
-    soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+    setSoundIcon(state.soundEnabled);
     saveState();
     syncSettingsToServer();
-    showToast(state.soundEnabled ? "បានបើកសំឡេង" : "បានបិទសំឡេង");
+    showToast(state.soundEnabled ? "បើកសំឡេង" : "បិទសំឡេង");
   });
 
   fullscreenBtn.addEventListener("click", toggleFullscreen);
@@ -1769,7 +1784,7 @@
   }
 
   document.addEventListener("fullscreenchange", () => {
-    fullscreenIcon.textContent = document.fullscreenElement ? "🗗" : "⛶";
+    fullscreenIcon.innerHTML = document.fullscreenElement ? ICONS.compress : ICONS.expand;
     setTimeout(resize, 100);
   });
 
@@ -1862,7 +1877,7 @@
     markCorrectBtn.disabled = true;
     markWrongBtn.disabled = true;
     quizAnswerBox.hidden = false;
-    showToast(`+1 ពិន្ទុឱ្យ «${currentWinner.name}» 🎉`);
+    showToast(`+1 ពិន្ទុ (${currentWinner.name})`);
   });
 
   markWrongBtn.addEventListener("click", () => {
@@ -1872,7 +1887,7 @@
     markCorrectBtn.disabled = true;
     markWrongBtn.disabled = true;
     quizAnswerBox.hidden = false;
-    showToast("ព្យាយាមម្តងទៀតពេលក្រោយ!");
+    showToast("មិនទាន់ត្រូវ");
   });
 
   removeWinnerBtn.addEventListener("click", () => {
@@ -1973,7 +1988,7 @@
   window.addEventListener("resize", resize);
 
   // Boot
-  soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+  setSoundIcon(state.soundEnabled);
   resize();
   initDucks();
   loadStateFromServer();
