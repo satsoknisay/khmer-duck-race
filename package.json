@@ -1,0 +1,22 @@
+{
+  "name": "duck-race-khmer",
+  "version": "1.0.0",
+  "description": "ល្បែងសិក្សាប្រណាំងទា (Khmer Duck Race Educational Game) built with Node.js and JSON",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "duck-race",
+    "khmer",
+    "education",
+    "classroom-game",
+    "nodejs",
+    "json"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,9 @@
+{
+  "duration": 15,
+  "duckStyle": "classic",
+  "countdown": true,
+  "autoRemove": false,
+  "showNumbers": true,
+  "soundEnabled": true,
+  "quizMode": false
+}
